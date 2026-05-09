@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Открытка 9 Мая — День Победы</title>
+    <!-- Google Fonts: торжественные и чистые шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (бесплатные иконки) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* легкий акцент, текст можно копировать */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0f2a, #02040c);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Холст для салюта (анимированные взрывы) */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;  /* чтобы кнопки были кликабельны */
+            z-index: 1;
+        }
+
+        /* Главная карточка-открытка */
+        .victory-card {
+            position: relative;
+            z-index: 2;
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 250, 240, 0.97);   /* тёплый кремовый фон */
+            backdrop-filter: blur(0px);
+            border-radius: 56px 32px 56px 32px;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(255, 215, 0, 0.3), 0 0 0 6px rgba(212, 175, 55, 0.2);
+            padding: 28px 32px 40px;
+            transition: transform 0.3s ease;
+            text-align: center;
+            border: 1px solid rgba(255, 210, 90, 0.6);
+        }
+
+        .victory-card:hover {
+            transform: scale(1.01);
+            box-shadow: 0 35px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Георгиевская лента (декоративная) */
+        .ribbon-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .george-ribbon {
+            width: 80%;
+            height: 42px;
+            background: repeating-linear-gradient(
+                90deg,
+                #FF8C00 0px, #FF8C00 20px,
+                #000000 20px, #000000 40px
+            );
+            border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .george-ribbon::before {
+            content: "★";
+            font-size: 28px;
+            color: #FFD966;
+            text-shadow: 0 0 4px #b57c1c;
+            background: #8b0000cc;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #b22222;
+            position: absolute;
+            left: -15px;
+            top: -4px;
+            box-shadow: 0 2px 8px gold;
+        }
+        .george-ribbon::after {
+            content: "1945";
+            font-weight: bold;
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            background: #1e2a2e;
+            color: #FFD966;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+            position: absolute;
+            right: -20px;
+            top: 8px;
+            box-shadow: inset 0 0 2px gold, 0 2px 6px black;
+        }
+
+        /* Звезда Победы */
+        .star-container {
+            margin: 10px 0 10px;
+        }
+        .victory-star {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(145deg, #DAA520, #B8860B);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            margin: 0 auto;
+            animation: starPulse 1.6s infinite alternate ease-in-out;
+            box-shadow: 0 0 15px rgba(255, 200, 0, 0.8);
+        }
+
+        @keyframes starPulse {
+            0% { transform: scale(1); opacity: 0.95; filter: drop-shadow(0 0 4px gold);}
+            100% { transform: scale(1.07); opacity: 1; filter: drop-shadow(0 0 15px #ffaa33);}
+        }
+
+        /* Заголовок */
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #9b2d20;
+            text-shadow: 2px 2px 0 #FFD966;
+            margin: 12px 0 4px;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, #b35400, #8b0000);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #f0b27a;
+            display: inline-block;
+            padding-bottom: 6px;
+        }
+
+        /* поэтический блок */
+        .poem {
+            background: #fef7e0;
+            padding: 16px 18px;
+            border-radius: 48px 20px 48px 20px;
+            margin: 20px 0;
+            font-family: 'Roboto', serif;
+            font-size: 1rem;
+            line-height: 1.55;
+            color: #2c2b28;
+            border-left: 8px solid #e67e22;
+            border-right: 4px solid #daa520;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+        .poem p {
+            margin: 8px 0;
+            font-weight: 500;
+        }
+        .poem .verse {
+            font-style: italic;
+            font-weight: 400;
+            color: #964B00;
+        }
+
+        .congrats {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 20px 0 12px;
+            color: #b33c1c;
+            background: #fff0cf;
+            display: inline-block;
+            padding: 6px 22px;
+            border-radius: 60px;
+        }
+
+        /* Кнопки действий */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin: 25px 0 15px;
+        }
+        .btn {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .btn-firework {
+            background: linear-gradient(95deg, #2e5a2e, #1c3e1c);
+            color: #ffec80;
+            border: 1px solid #ffbc3c;
+        }
+        .btn-firework:hover {
+            background: linear-gradient(95deg, #417d41, #2b572b);
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            color: #FFF2B5;
+        }
+        .btn-greeting {
+            background: linear-gradient(135deg, #bd3a1e, #911f0f);
+            color: #FFE5B4;
+            border: 1px solid #ffbb77;
+        }
+        .btn-greeting:hover {
+            background: linear-gradient(135deg, #cf4a2c, #aa2a16);
+            transform: scale(1.02);
+            color: #FFF6CF;
+        }
+        .btn i {
+            font-size: 1.3rem;
+        }
+
+        /* Имитация отправки */
+        .share-note {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #5a4a2e;
+            background: #ebddba;
+            padding: 10px 12px;
+            border-radius: 44px;
+            display: inline-block;
+            width: auto;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #ab8b5a;
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 550px) {
+            .victory-card {
+                padding: 20px 18px 30px;
+            }
+            .main-title {
+                font-size: 2.0rem;
+            }
+            .btn {
+                padding: 9px 20px;
+                font-size: 0.9rem;
+            }
+            .poem {
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+            .george-ribbon {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks-canvas"></canvas>
+
+<div class="victory-card">
+    <div class="ribbon-wrapper">
+        <div class="george-ribbon"></div>
+    </div>
+
+    <div class="star-container">
+        <div class="victory-star"></div>
+    </div>
+
+    <h1 class="main-title">9 МАЯ</h1>
+    <div class="subtitle">ДЕНЬ ВЕЛИКОЙ ПОБЕДЫ</div>
+
+    <div class="poem">
+        <p>🌺 <strong>Сквозь пламя, боль и долгие года</strong> 🌺</p>
+        <p class="verse">«Мы помним подвиг ваш, бессмертный и суровый,<br>
+        Вы отстояли мир ценой великой крови.<br>
+        Пусть небо будет чистым над землёй,<br>
+        Победа живёт в каждом сердце, как свет родной!»</p>
+        <p>✨ Вечная слава героям! ✨</p>
+    </div>
+
+    <div class="congrats">
+        <i class="fas fa-heart" style="color:#d43f1f;"></i> Низкий поклон ветеранам! <i class="fas fa-dove"></i>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-firework" id="fireworkBtn">
+            <i class="fas fa-rocket"></i> Салют Победы!
+        </button>
+        <button class="btn btn-greeting" id="greetingBtn">
+            <i class="fas fa-gift"></i> Поздравить
+        </button>
+    </div>
+
+    <div class="share-note">
+        <i class="fas fa-envelope-open-text"></i>  В День Победы скажите «спасибо» героям рядом с вами
+    </div>
+    <footer>
+        <span>1945 — 2026</span>
+        <span>|</span>
+        <span><i class="fas fa-globe"></i> Открытка памяти</span>
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // ---------- АНИМАЦИЯ САЛЮТА (частицы) ----------
+        const canvas = document.getElementById('fireworks-canvas');
+        let ctx = canvas.getContext('2d');
+        let fireworks = [];      // массив взрывов, каждый содержит массив частиц
+        let animationId = null;
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            // перерисовка очистит всё, но частицы останутся (они будут лететь и удаляться)
+            // но для корректного отображения при ресайзе - лучше очистить взрывы, иначе координаты скачут
+            // делаем мягкую очистку: все частицы перестают существовать, запускаем пару новых фейерверков
+            fireworks = [];
+            // после ресайза для красоты добавим 2 взрыва в случайных местах
+            generateRandomFireworks(2);
+        }
+
+        // случайное число в диапазоне
+        function randomRange(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        // Генерация взрыва (множество частиц) в точке (x, y)
+        function createExplosion(x, y) {
+            const particleCount = Math.floor(randomRange(55, 110)); // пышный салют
+            const particles = [];
+            const colors = ['#FF4444', '#FFAA33', '#FFE55C', '#3EAC6D', '#E34234', '#FF8C69', '#F9E45B', '#C9382B', '#FFB347', '#D4AF37', '#B22234'];
+            for (let i = 0; i < particleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = randomRange(1.8, 7.5);
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                const gravity = 0.12;
+                const alpha = 1.0;
+                const fade = randomRange(0.012, 0.025);
+                const size = randomRange(2.3, 5.5);
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push({
+                    x: x, y: y, vx: vx, vy: vy, gravity: gravity,
+                    alpha: alpha, fade: fade, size: size, color: color
+                });
+            }
+            fireworks.push(particles);
+        }
+
+        // Генерация случайных салютов в верхней части экрана (область торжества)
+        function generateRandomFireworks(count) {
+            const safeHeight = height * 0.6;   // от 80px до 60% высоты (чтобы не за границы)
+            for (let i = 0; i < count; i++) {
+                const randX = randomRange(width * 0.15, width * 0.85);
+                const randY = randomRange(height * 0.15, safeHeight);
+                createExplosion(randX, randY);
+            }
+        }
+
+        // Обновление и отрисовка каждой частицы
+        function updateFireworks() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            // рисуем легкую дымку на фоне (чтобы был эффект звездного неба, но салют яркий)
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter'; // свечение для салюта
+            
+            let anyAlive = false;
+            for (let i = 0; i < fireworks.length; i++) {
+                const particles = fireworks[i];
+                let aliveParticles = [];
+                for (let p of particles) {
+                    // обновляем физику
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.alpha -= p.fade;
+                    // если частица вышла за пределы экрана или полностью прозрачна – удаляем
+                    if (p.alpha > 0.03 && p.x > -50 && p.x < width + 50 && p.y - 20 < height + 100) {
+                        p.alpha = Math.max(p.alpha, 0);
+                        aliveParticles.push(p);
+                        // рисуем
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * (0.7 + Math.random() * 0.6), 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.globalAlpha = p.alpha * 0.9;
+                        ctx.fill();
+                        // маленькое сияние
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = p.color;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+                if (aliveParticles.length > 0) {
+                    fireworks[i] = aliveParticles;
+                    anyAlive = true;
+                } else {
+                    fireworks.splice(i, 1);
+                    i--;
+                }
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1;
+            if (anyAlive) {
+                animationId = requestAnimationFrame(updateFireworks);
+            } else {
+                if (animationId) cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        // запуск анимации (если нет активной)
+        function startAnimation() {
+            if (animationId === null && fireworks.length > 0) {
+                animationId = requestAnimationFrame(updateFireworks);
+            }
+        }
+
+        // внешняя команда «салют»: добавляет красивую серию из 3-5 взрывов разной громкости
+        function addFireworkSalute() {
+            const saluteCount = Math.floor(randomRange(3, 7));  // от 3 до 6 взрывов
+            for (let i = 0; i < saluteCount; i++) {
+                setTimeout(() => {
+                    let randX = randomRange(width * 0.2, width * 0.8);
+                    let randY = randomRange(height * 0.2, height * 0.55);
+                    // парочка дополнительных эффектов: если ширины достаточно, добавим разброс
+                    if (saluteCount > 4 && i % 2 === 0) {
+                        randX += (Math.random() - 0.5) * 120;
+                    }
+                    createExplosion(randX, randY);
+                    startAnimation();
+                }, i * 160);
+            }
+            // дополнительно через 0.9 секунды добавим 2 "догоняющих" салюта для зрелищности
+            setTimeout(() => {
+                generateRandomFireworks(2);
+                startAnimation();
+            }, 550);
+        }
+
+        // начальный салют при загрузке (чтобы открытка ожила)
+        function initialFireworks() {
+            // 3 взрыва в разных местах
+            setTimeout(() => {
+                generateRandomFireworks(3);
+                startAnimation();
+            }, 200);
+            setTimeout(() => {
+                generateRandomFireworks(2);
+                startAnimation();
+            }, 900);
+        }
+
+        // Обработчик изменения размера окна
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            // после ресайза небольшая пауза, затем можно маленький салют, но сохраним атмосферу
+            setTimeout(() => {
+                if (fireworks.length === 0) {
+                    generateRandomFireworks(1);
+                    startAnimation();
+                }
+            }, 100);
+        });
+
+        // Кнопка вызова салюта (интерактив)
+        const fireworkBtn = document.getElementById('fireworkBtn');
+        if (fireworkBtn) {
+            fireworkBtn.addEventListener('click', () => {
+                addFireworkSalute();
+                // добавим вибрацию на кнопке (легкий фидбек)
+                fireworkBtn.style.transform = 'scale(0.97)';
+                setTimeout(() => { fireworkBtn.style.transform = ''; }, 150);
+            });
+        }
+
+        // Кнопка «Поздравить» с душевным alert и звукоподражанием (без звука, но тёплое окно)
+        const greetingBtn = document.getElementById('greetingBtn');
+        if (greetingBtn) {
+            greetingBtn.addEventListener('click', () => {
+                // можно небольшой интерактив с салютом тоже по желанию, но лучше стихи
+                const messages = [
+                    "🎖️ С Днём Победы! Спасибо за мирное небо!",
+                    "🌹 Вечная память павшим, слава живым героям!",
+                    "⭐ Пусть мужество предков вдохновляет на добрые дела.",
+                    "🕊️ Мира, счастья, здоровья и долголетия ветеранам!",
+                    "🔥 9 мая – великий день, гордость наша!"
+                ];
+                const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+                // Создаём стилизованное уведомление (не alert, более красивый)
+                // сделаем всплывающее "тост" на 2 секунды, но для простоты и надежности - нежный alert со стилем? Но alert стандартный, 
+                // однако лучше создать свой div? добавим элегантный нежный промпт?
+                // Добавим кастомное уведомление без навязчивости
+                const toast = document.createElement('div');
+                toast.textContent = randomMsg + ' ✨';
+                toast.style.position = 'fixed';
+                toast.style.bottom = '25px';
+                toast.style.left = '50%';
+                toast.style.transform = 'translateX(-50%)';
+                toast.style.backgroundColor = '#2c2418dd';
+                toast.style.color = '#FFDFA5';
+                toast.style.backdropFilter = 'blur(6px)';
+                toast.style.padding = '12px 28px';
+                toast.style.borderRadius = '50px';
+                toast.style.fontWeight = 'bold';
+                toast.style.fontSize = '1rem';
+                toast.style.fontFamily = "'Roboto', sans-serif";
+                toast.style.border = '1px solid #f5b642';
+                toast.style.zIndex = '9999';
+                toast.style.boxShadow = '0 6px 18px black';
+                toast.style.letterSpacing = '0.5px';
+                toast.style.textAlign = 'center';
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 600); }, 2200);
+                
+                // также дополнительно запустим маленький салют в знак поздравления (для радости)
+                setTimeout(() => {
+                    generateRandomFireworks(2);
+                    startAnimation();
+                }, 100);
+                
+                // анимация кнопки
+                greetingBtn.style.transform = 'scale(0.96)';
+                setTimeout(() => { greetingBtn.style.transform = ''; }, 200);
+            });
+        }
+
+        // инициализация холста и событий
+        function init() {
+            resizeCanvas();
+            initialFireworks();
+            // добавим автоматическое обновление фона (против накопления)
+            setInterval(() => {
+                // Каждые 20 секунд, если салюта нет совсем, слабый красивый эффект
+                if (fireworks.length === 0 && document.hasFocus()) {
+                    generateRandomFireworks(1);
+                    startAnimation();
+                }
+            }, 18000);
+        }
+
+        // дополнительно при клике где угодно на открытке ? не требуется, но можно легкое волшебство
+        // Но чтобы не перегружать, просто запускаем.
+        
+        init();
+    })();
+</script>
+</body>
+</html>
